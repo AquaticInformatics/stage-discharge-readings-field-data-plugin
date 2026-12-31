@@ -9,7 +9,7 @@ namespace StageDischargeReadings.Helpers
     public class CsvDateTimeOffsetConverter : ConverterBase
     {
         private readonly string[] _utcOffsets = { "Z", "zzz", "zz", "z" };
-        private readonly string[] _dateFormats = { "yyyy-MM-ddTHH:mm:ss.fffffff", "yyyy-MM-ddTHH:mm:ss" };
+        private const string SecondsFormat = "yyyy-MM-ddTHH:mm:ss";
         private readonly string[] _supportedDateFormats;
 
         public CsvDateTimeOffsetConverter()
@@ -20,8 +20,11 @@ namespace StageDischargeReadings.Helpers
         private string[] CreateDateTimeFormatsWithUtcOffsets()
         {
             var formats = new List<string>();
-            foreach (string dateFormat in _dateFormats)
+
+            // FieldToString uses the first format, so keep seven fractional digits first.
+            for (var digits = 7; digits >= 0; digits--)
             {
+                var dateFormat = digits == 0 ? SecondsFormat : SecondsFormat + "." + new string('f', digits);
                 formats.AddRange(_utcOffsets.Select(utcOffset => dateFormat + utcOffset));
             }
 

@@ -17,6 +17,19 @@ namespace StageDischargeReadings.UnitTests
             DateTimeConverter = new CsvDateTimeOffsetConverter();
         }
 
+        [TestCase("2017-08-30T13:00:00.1Z", 1000000)]
+        [TestCase("2017-08-30T13:00:00.12+04", 1200000)]
+        [TestCase("2017-08-30T13:00:00.000-2:00", 0)]
+        [TestCase("2017-08-30T13:00:00.1234+08:30", 1234000)]
+        [TestCase("2017-08-30T13:00:00.12345-7", 1234500)]
+        [TestCase("2017-08-30T13:00:00.123456Z", 1234560)]
+        public void FractionalSeconds_AreScaledToTicks(string dateString, int expectedTicks)
+        {
+            var value = (DateTimeOffset)DateTimeConverter.StringToField(dateString);
+
+            Assert.That(value.Ticks % TimeSpan.TicksPerSecond, Is.EqualTo(expectedTicks));
+        }
+
         [TestCase("2017-08-30T13:00:00.0020409Z")]
         [TestCase("2017-08-30T13:00:00.0000000+11:00")]
         [TestCase("2017-08-30T13:00:00Z")]
@@ -45,7 +58,8 @@ namespace StageDischargeReadings.UnitTests
         [TestCase("2017-08-30T13:00:00-18:00")]
         [TestCase("2017-08-40T13:00:00-7:00")]
         [TestCase("2017-00-10T13:00:00-7:00")]
-        [TestCase("2017-08-30T13:00:00.000-2:00")]
+        [TestCase("2017-08-30T13:00:00.12345678Z")]
+        [TestCase("2017-08-30T13:00:00.Z")]
         public void InvalidFormats_CannotBeParsed_WithoutThrowingException(string dateString)
         {
             Action action = () => DateTimeConverter.StringToField(dateString);
